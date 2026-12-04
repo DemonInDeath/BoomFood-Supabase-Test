@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="lt">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#F6F6F3">
+        <title>BoomFood</title>
+        <link rel="stylesheet" href="css/style.css">
+        <link rel="stylesheet" href="css/catalog.css">
+        <link rel="stylesheet" href="css/account.css">
+        <link rel="stylesheet" href="css/experience.css">
+    </head>
+    <body>
+        <a class="skip-link" href="#mainContent" data-i18n="skipContent">Pereiti prie turinio</a>
+        <header class="site-header">
+            <div class="wrap">
+                <button class="brand brand-home" id="homeButton" type="button" data-label="homeLabel" aria-label="BoomFood – grįžti į pagrindinį puslapį">
+                    <img class="brand-logo" src="images/boomfood-cyber.webp" width="1200" height="150" alt="">
+                </button>
+                <button class="location-button header-location" type="button" data-open-location aria-haspopup="dialog">
+                    <span class="ui-icon icon-pin" aria-hidden="true"></span>
+                    <span id="headerLocationLabel">Vilnius</span>
+                    <span class="ui-icon icon-chevron" aria-hidden="true"></span>
+                </button>
+                <nav class="header-nav" data-label="mainNavigation" aria-label="Pagrindinė navigacija">
+                    <button type="button" data-show-catalog="all" data-i18n="restaurants">Restoranai</button>
+                    <button type="button" data-show-catalog="favourites" data-i18n="favourites">Mėgstamiausi</button>
+                </nav>
+                <div class="header-right">
+                    <div class="header-user-wrap">
+                        <button class="avatar-button" id="profileButton" type="button" aria-label="Atidaryti paskyros meniu" aria-controls="authDialog" aria-haspopup="dialog" title="Paskyra">
+                            <span class="user-avatar" id="headerAvatar" aria-hidden="true">B</span>
+                            <span id="headerLoginLabel" data-i18n="authLogin">Prisijungti</span>
+                        </button>
+                        <div class="user-menu" id="userMenu" hidden>
+                            <div class="header-balance">
+                                <span id="balanceLabel" data-i18n="balance">Balansas</span>
+                                <strong id="headerBalance">0.00 EUR</strong>
+                            </div>
+                            <button class="level level-button" id="levelButton" type="button" data-label="levelCenterTitle" aria-label="Lygių sistema" aria-controls="levelView">
+                                <span class="level-label">
+                                    <strong>
+                                        <span class="level-mini-badge" id="lvl">1</span> <span data-i18n="levelLabel">Lygis</span>
+                                    </strong>
+                                    <span>
+                                        <span id="xp">0</span> / 100 XP
+                                    </span>
+                                </span>
+                                <span class="bar" aria-hidden="true">
+                                    <span id="xpfill"></span>
+                                </span>
+                            </button>
+                            <button type="button" id="userMenuProfile" data-i18n="authAccount">Mano paskyra</button>
+                            <button type="button" id="userMenuLogout" data-i18n="logout">Atsijungti</button>
+                        </div>
+                    </div>
+                    <button class="cart-icon-button" id="cartButton" type="button" data-label="yourCart" aria-label="Tavo krepšelis" aria-controls="cartOverlay" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H6"/>
+                            <circle cx="9.5" cy="20" r="1.2"/>
+                            <circle cx="17.5" cy="20" r="1.2"/>
+                        </svg>
+                        <span class="cart-count" id="cartCount" hidden>0</span>
+                        <span id="headerCartTotal" hidden></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="wrap" id="mainContent" tabindex="-1">
+            <section id="restaurantsView" class="restaurants-view" aria-labelledby="homeTitle">
+                <section class="discovery-hero" aria-labelledby="homeTitle">
+                    <div class="discovery-copy">
+                        <h1 id="homeTitle" data-i18n="heroTitle">Ko norėtum paragauti?</h1>
+                        <p data-i18n="heroCaption">Atrask restoranus ir išsirink mėgstamus patiekalus.</p>
+                        <form class="catalog-search" id="catalogSearchForm" role="search">
+                            <label class="catalog-search-field">
+                                <span class="ui-icon icon-search" aria-hidden="true"></span>
+                                <span class="visually-hidden" data-i18n="catalogSearchLabel">Restoranas arba patiekalas</span>
+                                <input id="catalogSearch" type="search" autocomplete="off" placeholder="Pvz., pica, sušiai">
+                            </label>
+                            <button type="submit" data-i18n="searchAction">Ieškoti</button>
+                        </form>
+                    </div>
+                    <div class="discovery-photo"><img src="images/hero.webp" alt="" fetchpriority="high"></div>
+                </section>
+
+                <section id="restaurantCatalog" class="catalog-section discovery-catalog" aria-labelledby="restaurantsTitle">
+                    <h2 id="restaurantsTitle" tabindex="-1" data-i18n="restaurants">Restoranai</h2>
+                    <div class="catalog-filters">
+                        <nav id="cuisineNav" class="cuisine-nav" aria-label="Restoranų kategorijos" data-label="cuisineCategories"></nav>
+                        <label class="catalog-sort">
+                            <span class="visually-hidden" data-i18n="sortRestaurants">Rikiuoti restoranus</span>
+                            <select id="sortRestaurants">
+                                <option value="default" data-i18n="sortDefault">Numatytoji tvarka</option>
+                                <option value="time" data-i18n="sortTime">Greičiausias pristatymas</option>
+                                <option value="rating" data-i18n="sortRating">Geriausiai įvertinti</option>
+                                <option value="fee" data-i18n="sortFee">Mažiausias pristatymo mokestis</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p id="catalogResult" class="catalog-result" role="status" hidden></p>
+                    <div id="restaurantList" class="restaurant-list" aria-labelledby="restaurantsTitle"></div>
+                    <div id="catalogEmpty" class="catalog-empty" hidden>
+                        <p id="catalogEmptyText"></p>
+                        <button type="button" class="secondary-button" data-reset-catalog data-i18n="allRestaurants">Visi restoranai</button>
+                    </div>
+                </section>
+
+                <section id="nearbySection" class="catalog-section discovery-picks" aria-labelledby="nearbyTitle">
+                    <div class="catalog-heading"><h2 id="nearbyTitle" data-i18n="popularDishes">Ką verta paragauti</h2></div>
+                    <div id="nearbyList" class="dish-grid"></div>
+                </section>
+            </section>
+
+            <section id="menuView" class="restaurant-menu-view" hidden aria-labelledby="menu-title">
+                <div class="restaurant-cover">
+                    <img id="restaurantCoverImage" alt="" fetchpriority="high">
+                    <button class="restaurant-back-button" id="restaurantBackButton" type="button" data-label="allRestaurants" aria-label="Visi restoranai">
+                        <span aria-hidden="true">←</span> <span data-i18n="allRestaurants">Visi restoranai</span>
+                    </button>
+                </div>
+                <div class="restaurant-detail">
+                    <div class="restaurant-detail-icon" id="restaurantDetailIcon" aria-hidden="true"></div>
+                    <h1 class="menu-title" id="menu-title" tabindex="-1"></h1>
+                    <div class="restaurant-detail-meta">
+                        <button class="restaurant-rating" type="button" id="menuRating" data-label="viewReviews" aria-label="Peržiūrėti atsiliepimus"></button>
+                        <span id="restaurantDetailCategory"></span>
+                        <span id="menuDeliveryTime"></span>
+                        <span id="menuDeliveryFee"></span>
+                    </div>
+                    <button class="catalog-link" type="button" id="restaurantInfoButton" aria-haspopup="dialog" data-i18n="restaurantInformation">Restorano informacija</button>
+                    <div class="restaurant-detail-actions">
+                        <button class="location-button detail-location" type="button" data-open-location aria-haspopup="dialog">
+                            <span class="ui-icon icon-pin" aria-hidden="true"></span>
+                            <span id="restaurantLocationLabel" data-i18n="chooseLocation">Pasirinkti vietą</span>
+                            <span class="ui-icon icon-chevron" aria-hidden="true"></span>
+                        </button>
+                        <button class="favorite-button" type="button" id="restaurantFavorite" aria-pressed="false" data-label="favourites" aria-label="Mėgstamiausi">
+                            <span aria-hidden="true">♡</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="menu-toolbar">
+                    <label class="menu-search">
+                        <span class="ui-icon icon-search" aria-hidden="true"></span>
+                        <span class="visually-hidden" data-i18n="searchMenu">Ieškoti meniu</span>
+                        <input type="search" id="menuSearch" autocomplete="off" spellcheck="false">
+                    </label>
+                    <nav class="menu-navigation" aria-label="Meniu skiltys" data-label="menuSections">
+                        <button type="button" data-menu-section="menu" data-i18n="menu">Meniu</button>
+                        <button type="button" data-menu-section="featured" data-i18n="featuredDishes">Rekomenduojame</button>
+                        <button type="button" data-menu-section="offers" data-i18n="promotions">Pasiūlymai</button>
+                    </nav>
+                </div>
+                <div class="restaurant-sections">
+                    <section id="restaurantDishes" class="catalog-section" aria-labelledby="restaurantDishesTitle">
+                        <div class="catalog-heading">
+                            <h2 id="restaurantDishesTitle" tabindex="-1" data-i18n="menu">Meniu</h2>
+                            <span id="menuResult" class="catalog-result" role="status"></span>
+                        </div>
+                        <div id="menu" class="dish-grid"></div>
+                        <p id="menuEmpty" class="catalog-empty" role="status" hidden data-i18n="noDishes">Pagal šią paiešką patiekalų nerasta.</p>
+                    </section>
+                    <section id="restaurantFeatured" class="catalog-section" aria-labelledby="restaurantFeaturedTitle">
+                        <div class="catalog-heading">
+                            <h2 id="restaurantFeaturedTitle" tabindex="-1" data-i18n="featuredDishes">Rekomenduojame</h2>
+                        </div>
+                        <div class="dish-grid" id="featuredItems" aria-labelledby="restaurantFeaturedTitle"></div>
+                    </section>
+                    <section id="restaurantOffers" class="catalog-section" aria-labelledby="restaurantOffersTitle">
+                        <div class="catalog-heading">
+                            <h2 id="restaurantOffersTitle" tabindex="-1" data-i18n="restaurantOffers">Pasiūlymai ir privalumai</h2>
+                        </div>
+                        <button type="button" class="restaurant-offer" id="restaurantRewards">
+                            <span class="offer-icon" aria-hidden="true">★</span>
+                            <span><strong data-i18n="orderRewards">Kaupk XP už užsakymus</strong>
+                                <span class="catalog-link" data-i18n="showDetails">Rodyti detales</span></span>
+                        </button>
+                    </section>
+                </div>
+            </section>
+
+            <dialog class="dish-dialog" id="dishDialog" aria-labelledby="dishDialogTitle" aria-describedby="dishDialogDescription">
+                <div class="dish-dialog-layout">
+                    <div class="dish-dialog-body">
+                        <div class="dish-dialog-visual" id="dishDialogVisual">
+                            <img id="dishDialogImage" alt="" decoding="async">
+                        </div>
+                        <div class="dish-dialog-copy">
+                            <h2 id="dishDialogTitle"></h2>
+                            <p class="dish-dialog-price" id="dishDialogPrice"></p>
+                            <p class="dish-dialog-description" id="dishDialogDescription"></p>
+                        </div>
+                    </div>
+                    <button class="dish-dialog-close" id="dishDialogClose" type="button" data-label="close" aria-label="Uždaryti" autofocus>×</button>
+                    <div class="dish-dialog-footer">
+                        <div class="dish-quantity" role="group" data-label="dishQuantity" aria-label="Kiekis">
+                            <button id="dishQuantityDecrease" type="button" data-label="decreaseDishQuantity" aria-label="Sumažinti kiekį" disabled>−</button>
+                            <output id="dishQuantity" aria-live="polite" aria-atomic="true">1</output>
+                            <button id="dishQuantityIncrease" type="button" data-label="increaseDishQuantity" aria-label="Padidinti kiekį">+</button>
+                        </div>
+                        <button class="dish-dialog-add" id="dishDialogAdd" type="button">
+                            <span data-i18n="addDishToCart">Į krepšelį</span>
+                            <strong id="dishDialogTotal"></strong>
+                        </button>
+                    </div>
+                </div>
+            </dialog>
+
+            <dialog class="catalog-dialog" id="restaurantInfo" aria-labelledby="restaurantInfoTitle">
+                <div class="catalog-dialog-heading">
+                    <h2 id="restaurantInfoTitle" data-i18n="restaurantInformation">Restorano informacija</h2>
+                    <form method="dialog"><button class="rail-arrow" type="submit" data-label="close" aria-label="Uždaryti">×</button></form>
+                </div>
+                <dl class="restaurant-facts">
+                    <div><dt data-i18n="deliveryTime">Numatomas pristatymo laikas</dt><dd id="restaurantInfoTime"></dd></div>
+                    <div><dt data-i18n="deliveryFee">Pristatymo mokestis</dt><dd id="restaurantInfoFee"></dd></div>
+                    <div><dt data-i18n="ratingLabel">Įvertinimas</dt><dd id="menuReviewCount"></dd></div>
+                </dl>
+                <button class="secondary-button" id="openRestaurantReviews" type="button" data-i18n="viewReviews">Peržiūrėti atsiliepimus</button>
+            </dialog>
+
+            <dialog class="catalog-dialog" id="locationDialog" aria-labelledby="locationTitle">
+                <div class="catalog-dialog-heading">
+                    <h2 id="locationTitle" data-i18n="chooseLocation">Pasirinkti vietą</h2>
+                    <form method="dialog"><button class="rail-arrow" type="submit" data-label="close" aria-label="Uždaryti">×</button></form>
+                </div>
+                <form class="location-form" id="locationForm">
+                    <label for="locationInput" data-i18n="locationAddress">Adresas Vilniuje</label>
+                    <input id="locationInput" maxlength="90" autocomplete="street-address" aria-describedby="locationHelp">
+                    <p id="locationHelp" data-i18n="locationHelp">Jei adreso neįvesi, rodysime Vilnių.</p>
+                    <button class="primary-button" type="submit" data-i18n="saveLocation">Išsaugoti vietą</button>
+                </form>
+            </dialog>
+
+
+
+            <section id="reviewsView" class="extra-view" aria-labelledby="reviewsTitle" hidden>
+                <button class="text-back-button" id="reviewsBackButton" type="button" data-i18n="backToRestaurant">← Grįžti į restoraną</button>
+                <div class="history-heading review-overview">
+                    <div>
+                        <h2 id="reviewsTitle" tabindex="-1">Restorano atsiliepimai</h2>
+                        <p class="muted-note" id="reviewRestaurantName"></p>
+                    </div>
+                    <span class="rating-summary" id="ratingSummary">★ 0,0 / 5</span>
+                    <div id="reviewDistribution" class="rating-distribution"></div>
+                    <button class="secondary-button" id="writeReviewButton" type="button" data-i18n="leaveReview">Palik atsiliepimą</button>
+                </div>
+                <div class="review-layout">
+                <div class="review-grid" id="reviewList" aria-live="polite"></div>
+                <form class="review-form" id="reviewForm">
+                    <h3 id="reviewFormTitle" tabindex="-1" data-i18n="leaveReview">Palik atsiliepimą</h3>
+                    <div class="review-fields">
+                        <div>
+                            <label for="reviewName" data-i18n="yourName">Vardas</label>
+                            <input id="reviewName" name="name" maxlength="40" placeholder="Tavo vardas" required>
+                        </div>
+                        <div>
+                            <label for="reviewRating" data-i18n="rating">Įvertinimas</label>
+                            <select id="reviewRating" name="rating" required>
+                                <option value="5">★★★★★ – Puikiai</option>
+                                <option value="4">★★★★☆ – Gerai</option>
+                                <option value="3">★★★☆☆ – Vidutiniškai</option>
+                                <option value="2">★★☆☆☆ – Prastai</option>
+                                <option value="1">★☆☆☆☆ – Blogai</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="review-comment-field">
+                        <label for="reviewText" data-i18n="comment">Komentaras</label>
+                        <textarea id="reviewText" name="comment" maxlength="500" placeholder="Pasidalink savo nuomone..." required></textarea>
+                    </div>
+                    <button class="review-submit" type="submit" data-i18n="publishReview">Paskelbti atsiliepimą</button>
+                    <p class="form-message" id="reviewMessage" role="status"></p>
+                </form>
+                </div>
+            </section>
+
+
+            <section id="profileView" class="extra-view profile-view" aria-labelledby="profileTitle" hidden>
+                <button class="text-back-button" id="profileBackButton" type="button" data-i18n="backToRestaurants">← Visi restoranai</button>
+                <div class="profile-heading-row">
+                    <div>
+                        <h2 id="profileTitle" tabindex="-1" data-i18n="authAccount">Mano paskyra</h2>
+                    </div>
+                    <div class="account-actions">
+                        <button class="secondary-button" id="openSettings" type="button" data-i18n="settings">Nustatymai</button>
+                        <button class="secondary-button" id="profileLogout" type="button" data-i18n="logout">Atsijungti</button>
+                    </div>
+                </div>
+                <section class="profile-wallet" aria-labelledby="profileWalletTitle">
+                    <h3 id="profileWalletTitle" data-i18n="balance">Balansas</h3>
+                    <strong id="profileBalance">0.00 EUR</strong>
+                </section>
+                <div class="profile-layout">
+                <div class="profile-order-column">
+                <section class="profile-orders" aria-labelledby="activeOrdersTitle">
+                    <div class="history-heading">
+                        <h3 id="activeOrdersTitle" data-i18n="activeOrders">Aktyvūs užsakymai</h3>
+                        <span id="activeOrdersCount" class="history-date"></span>
+                    </div>
+                    <div id="activeOrdersList" class="history-list" aria-live="polite"></div>
+                </section>
+                <section class="profile-orders" aria-labelledby="profileOrdersTitle">
+                    <div class="history-heading">
+                        <h3 id="profileOrdersTitle" data-i18n="orderHistory">Pirkimų istorija</h3>
+                        <span id="historyCount" class="history-date"></span>
+                    </div>
+                    <div id="historyList" class="history-list" aria-live="polite"></div>
+                </section>
+                </div>
+                <section class="profile-card" aria-labelledby="profileDetailsTitle">
+                    <h3 id="profileDetailsTitle" data-i18n="profileDetails">Profilio duomenys</h3>
+                    <div class="profile-identity">
+                        <div class="profile-avatar-wrap">
+                            <span id="profileAvatarInitial" class="profile-avatar-initial">B</span>
+                            <img id="profileAvatarImage" alt="Profilio nuotrauka" hidden>
+                        </div>
+                        <div class="profile-identity-text">
+                            <p id="profileNameDisplay">BoomFood User</p>
+                            <p id="profileLevelSummary" class="muted-note">1 lygis · 0 XP</p>
+                            <button class="upload-avatar-button" id="changeProfilePhoto" type="button" data-i18n="changePhoto">Pakeisti nuotrauką</button>
+                            <input id="profilePictureInput" type="file" accept="image/*" hidden>
+                        </div>
+                    </div>
+                    <div class="profile-edit-grid">
+                        <div>
+                            <label for="profileNameInput" data-i18n="profileName">Profilio vardas</label>
+                            <input id="profileNameInput" type="text" maxlength="30" minlength="2" placeholder="Tavo vardas">
+                            <small id="nameCooldown" class="field-hint">Vardą galima keisti kas 30 minučių.</small>
+                        </div>
+                        <button class="primary-button" id="saveProfileName" type="button" data-i18n="saveName">Išsaugoti vardą</button>
+                    </div>
+                    <p id="profileMessage" class="form-message" role="status"></p>
+                    <div class="profile-shortcuts">
+                        <button class="profile-favourites" id="favoritesButton" type="button">
+                            <span aria-hidden="true">♡</span><strong data-i18n="favourites">Mėgstamiausi</strong>
+                        </button>
+                    </div>
+                </section>
+                </div>
+            </section>
+
+            <section id="settingsView" class="extra-view settings-view" aria-labelledby="settingsTitle" hidden>
+                <button class="text-back-button" id="settingsBackButton" type="button" data-i18n="backToProfile">← Grįžti į profilį</button>
+                <h2 id="settingsTitle" tabindex="-1" data-i18n="settings">Nustatymai</h2>
+                <section class="settings-card">
+                    <div>
+                        <h3 data-i18n="appearance">Išvaizda</h3>
+                        <p class="muted-note" data-i18n="themeHint">Pasirink šviesią arba tamsią temą.</p>
+                    </div>
+                    <div class="theme-options" role="group" data-label="appearance" aria-label="Išvaizda">
+                        <button type="button" class="theme-option" data-theme-choice="light" id="lightThemeButton" aria-pressed="false"><span class="theme-preview theme-preview-light" aria-hidden="true"></span><span data-i18n="lightMode">Šviesi</span></button>
+                        <button type="button" class="theme-option" data-theme-choice="dark" id="darkThemeButton" aria-pressed="false"><span class="theme-preview theme-preview-dark" aria-hidden="true"></span><span data-i18n="darkMode">Tamsi</span></button>
+                    </div>
+                </section>
+                <section class="settings-card danger-zone">
+                    <div>
+                        <h3 data-i18n="deleteAccount">Išvalyti įrenginio duomenis</h3>
+                        <p class="muted-note" data-i18n="deleteAccountHint">Išvalyk šios paskyros vietinę istoriją, nuotrauką ir apdovanojimus.</p>
+                    </div>
+                    <button class="danger-button" id="deleteAccountButton" type="button" data-i18n="deleteAccount">Išvalyti įrenginio duomenis</button>
+                </section>
+                <p class="settings-disclaimer" data-i18n="localDataNotice">Paskyros duomenys saugomi šioje naršyklėje.</p>
+            </section>
+
+            <section id="aboutView" class="extra-view" aria-labelledby="aboutTitle" hidden>
+                <button class="text-back-button" id="aboutBackButton" type="button" data-i18n="backToRestaurants">← Visi restoranai</button>
+                <div class="about-story">
+                    <div>
+                        <h2 id="aboutTitle" tabindex="-1" data-i18n="aboutTitle">Apie BoomFood</h2>
+                        <p data-i18n="aboutIntro">„BoomFood“ vienoje vietoje rasi restoranus ir jų meniu.</p>
+                        <p data-i18n="aboutFeatures"></p>
+                        <button type="button" class="primary-button" data-show-catalog="all" data-i18n="allRestaurants">Visi restoranai</button>
+                    </div>
+                    <img src="images/hero.webp" alt="" loading="lazy">
+                </div>
+            </section>
+
+            <section id="levelView" class="extra-view level-view" aria-labelledby="levelTitle" hidden>
+                <div class="level-view-heading">
+                    <button class="level-back-button" id="levelBackButton" type="button" data-i18n="back">← Atgal</button>
+                    <div>
+                        <h2 id="levelTitle" data-i18n="levelCenterTitle">Lygių sistema</h2>
+                        <p class="muted-note" data-i18n="levelCenterHint">Kaupk XP už užsakymus, kelk lygius ir atrakink apdovanojimus.</p>
+                    </div>
+                </div>
+                <section class="level-overview" data-label="progressToNext" aria-label="Progresas iki kito lygio">
+                    <div class="level-overview-main">
+                        <div class="level-big-number" id="levelBig">1</div>
+                        <div class="level-current-caption" data-i18n="currentLevel">DABARTINIS LYGIS</div>
+                        <p id="levelNextText">Dar 100 XP iki kito lygio.</p>
+                    </div>
+                    <div class="level-overview-progress">
+                        <div class="level-progress-heading">
+                            <span data-i18n="progressToNext">Progresas iki kito lygio</span>
+                            <strong id="levelProgressText">0 / 100 XP</strong>
+                        </div>
+                        <div class="level-big-bar" role="progressbar" data-label="progressToNext" aria-label="Progresas iki kito lygio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="levelProgressBar">
+                            <div id="levelProgressFill"></div>
+                        </div>
+                        <div class="level-progress-foot">
+                            <span>0 XP</span>
+                            <span>100 XP</span>
+                        </div>
+                        <p class="level-howto" data-i18n="levelHowTo">Už pateiktą užsakymą gauni XP, o už pristatytą užsakymą – papildomų XP.</p>
+                    </div>
+                </section>
+                <div class="level-stats-grid">
+                    <article class="level-stat-card">
+                        <span data-i18n="totalXP">Iš viso sukaupta</span>
+                        <strong id="totalXP">0 XP</strong>
+                        <small data-i18n="allOrderXP">Visų užsakymų XP</small>
+                    </article>
+                    <article class="level-stat-card">
+                        <span data-i18n="walletBalance">Balansas</span>
+                        <strong id="rewardBalance">0.00 EUR</strong>
+                        <small data-i18n="levelWalletHint">Lygio apdovanojimai pridedami prie balanso.</small>
+                    </article>
+                    <article class="level-stat-card">
+                        <span data-i18n="unlockedMilestones">Pasiekti etapai</span>
+                        <strong id="milestoneCount">0</strong>
+                        <small data-i18n="milestoneHint">Kas penktą lygį laukia didesnis apdovanojimas</small>
+                    </article>
+                </div>
+                <div class="reward-heading">
+                    <div>
+                        <h3 data-i18n="rewardPath">Apdovanojimų kelias</h3>
+                        <p class="muted-note" data-i18n="rewardPathHint">Už kiekvieną naują lygį gausi apdovanojimą. Kas penktą lygį laukia didesnis apdovanojimas.</p>
+                    </div>
+                </div>
+                <div class="reward-list" id="rewardList" aria-live="polite"></div>
+            </section>
+        </main>
+
+        <dialog class="catalog-dialog" id="deleteAccountDialog" aria-labelledby="deleteDialogTitle" aria-describedby="deleteDialogDescription">
+            <div class="catalog-dialog-heading">
+                <h2 id="deleteDialogTitle" data-i18n="deleteAccount">Išvalyti įrenginio duomenis</h2>
+            </div>
+            <p id="deleteDialogDescription" data-i18n="deleteConfirm">Išvalyti šios paskyros istoriją, nuotrauką ir apdovanojimus šiame įrenginyje?</p>
+            <form method="dialog" class="dialog-actions">
+                <button class="secondary-button" data-i18n="cancelAction" autofocus>Atšaukti</button>
+                <button class="danger-button" value="delete" data-i18n="deleteAccount">Išvalyti įrenginio duomenis</button>
+            </form>
+        </dialog>
+
+        <footer class="site-footer">
+            <div class="wrap site-footer-inner">
+                <img class="brand-logo" src="images/boomfood-cyber.webp" width="1200" height="150" alt="BoomFood" loading="lazy">
+                <button class="catalog-link" type="button" id="openAbout" data-i18n="about">Apie mus</button>
+                <div class="footer-language">
+                    <label for="languageSelect" data-i18n="language">Kalba</label>
+                    <select id="languageSelect">
+                        <option value="lt" lang="lt">Lietuvių</option>
+                        <option value="en" lang="en">English</option>
+                    </select>
+                </div>
+            </div>
+        </footer>
+
+            <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle" aria-describedby="authIntro">
+                <div class="auth-heading">
+                    <img class="auth-photo" src="images/restaurants/burger-house.webp" alt="">
+                    <button class="auth-close" id="authClose" type="button" data-label="close" aria-label="Uždaryti">×</button>
+                </div>
+                <div class="auth-body">
+                    <h2 id="authTitle">Prisijungti</h2>
+                    <p class="auth-intro" id="authIntro">Prisijunk prie savo „BoomFood“ paskyros.</p>
+                    <div class="auth-switch" role="group" data-label="authAccount" aria-label="Paskyra">
+                        <button id="authLoginTab" type="button" aria-pressed="true" data-i18n="authLogin">Prisijungti</button>
+                        <button id="authRegisterTab" type="button" aria-pressed="false" data-i18n="authRegister">Registruotis</button>
+                    </div>
+                    <form id="authForm" class="auth-form" method="dialog" novalidate>
+                        <div class="auth-field" id="authNameField" hidden>
+                            <label for="authName" data-i18n="yourName">Vardas</label>
+                            <input id="authName" name="name" type="text" autocomplete="given-name" minlength="2" maxlength="30" disabled>
+                        </div>
+                        <div class="auth-field">
+                            <label for="authEmail" data-i18n="authEmail">El. paštas</label>
+                            <input id="authEmail" name="email" type="email" autocomplete="username" maxlength="254" required autofocus>
+                        </div>
+                        <div class="auth-field">
+                            <label for="authPassword" data-i18n="authPassword">Slaptažodis</label>
+                            <div class="auth-password-field">
+                                <input id="authPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+                                <button id="authPasswordToggle" type="button" aria-controls="authPassword">Rodyti</button>
+                            </div>
+                            <small id="authPasswordHint" data-i18n="authPasswordHint" hidden>Bent 8 simboliai.</small>
+                        </div>
+                        <div class="auth-field" id="authConfirmField" hidden>
+                            <label for="authConfirm" data-i18n="authConfirm">Pakartok slaptažodį</label>
+                            <input id="authConfirm" name="confirm-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" disabled>
+                        </div>
+                        <p id="authError" class="auth-error" role="alert" hidden></p>
+                        <p id="authStatus" class="auth-status" role="status" hidden></p>
+                        <button class="auth-submit" type="submit" id="authSubmit">Prisijungti</button>
+                    </form>
+                    <div class="auth-footer">
+                        <button type="button" class="catalog-link" id="authGuest">Tęsti be paskyros</button>
+                        <select id="authLanguage" aria-label="Kalba" data-label="language"><option value="lt">Lietuvių</option><option value="en">English</option></select>
+                    </div>
+                </div>
+            </dialog>
+
+        <div class="cart-overlay" id="cartOverlay" hidden>
+            <section class="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cartDialogTitle">
+                <div class="cart-dialog-heading">
+                    <div>
+                        <h2 id="cartDialogTitle" data-i18n="yourCart">Tavo krepšelis</h2>
+                        <p id="cartItemCount" class="muted-note"></p>
+                    </div>
+                    <button class="cart-close" id="cartClose" type="button" data-label="close" aria-label="Uždaryti">×</button>
+                </div>
+                <div id="cartItems" class="cart-items"></div>
+                <div class="cart-dialog-footer">
+                    <div class="cart-breakdown" id="cartBreakdown" hidden>
+                        <div><span data-i18n="cartSubtotal">Patiekalai</span><strong id="cartSubtotal"></strong></div>
+                        <div><span data-i18n="deliveryFee">Pristatymo mokestis</span><strong id="cartDeliveryFee"></strong></div>
+                    </div>
+                    <div class="cart-total-row">
+                        <span data-i18n="total">Iš viso</span>
+                        <strong id="cartTotal">0,00 €</strong>
+                    </div>
+                    <button class="big" id="order" type="button" aria-haspopup="dialog" disabled>Tęsti be paskyros</button>
+                    <div class="cart-guest-options" id="cartGuestOptions" hidden>
+                        <p id="cartGuestHint" data-i18n="guestCartHint">Svečio užsakymas nebus įrašytas į istoriją. Už jį XP nekaupiami.</p>
+                        <button class="catalog-link" id="cartLogin" type="button" aria-haspopup="dialog" data-i18n="authLogin">Prisijungti</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <dialog class="catalog-dialog checkout-dialog" id="checkoutDialog" aria-labelledby="checkoutTitle" aria-describedby="checkoutNotice">
+            <form id="checkoutForm" method="dialog" autocomplete="off" novalidate>
+                <div class="checkout-heading">
+                    <h2 id="checkoutTitle" data-i18n="checkoutTitle">Atsiskaitymas</h2>
+                    <button class="rail-arrow" id="checkoutClose" type="button" data-label="close" aria-label="Uždaryti">×</button>
+                </div>
+                <div class="checkout-content">
+                    <p id="checkoutNotice" class="checkout-notice" data-i18n="checkoutNotice">Kortelės laukams užpildyti naudok pateiktą pavyzdį. Įvesti duomenys nesaugomi ir nesiunčiami.</p>
+                    <fieldset>
+                        <legend data-i18n="checkoutDelivery">Pristatymas</legend>
+                        <label for="checkoutStreet" data-i18n="checkoutStreet">Gatvė ir namo numeris</label>
+                        <input id="checkoutStreet" type="text" autocomplete="off" maxlength="90" required>
+                        <label for="checkoutCity" data-i18n="checkoutCity">Miestas</label>
+                        <input id="checkoutCity" type="text" autocomplete="off" maxlength="60" required>
+                    </fieldset>
+                    <fieldset>
+                        <legend data-i18n="checkoutCard">Kortelė</legend>
+                        <button class="catalog-link checkout-sample" id="checkoutSampleCard" type="button" data-i18n="checkoutSampleCard">Užpildyti pavyzdžiu</button>
+                        <label for="checkoutCardNumber" data-i18n="checkoutCardNumber">Kortelės numeris</label>
+                        <input id="checkoutCardNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="23" placeholder="4242 4242 4242 4242" required>
+                        <div class="checkout-card-row">
+                            <div>
+                                <label for="checkoutExpiry" data-i18n="checkoutExpiry">Galioja iki</label>
+                                <input id="checkoutExpiry" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="12/29" required>
+                            </div>
+                            <div>
+                                <label for="checkoutCvc">CVC</label>
+                                <input id="checkoutCvc" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="123" required>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <p id="checkoutError" class="checkout-error" role="alert" hidden></p>
+                </div>
+                <div class="checkout-footer">
+                    <div class="checkout-total"><span data-i18n="total">Iš viso</span><strong id="checkoutTotal"></strong></div>
+                    <button class="primary-button" type="submit" id="checkoutSubmit" data-i18n="checkoutConfirm">Patvirtinti užsakymą</button>
+                    <button class="catalog-link" type="button" id="checkoutBack" data-i18n="checkoutBack">Grįžti į krepšelį</button>
+                </div>
+            </form>
+        </dialog>
+
+        <div class="delivery-overlay" id="deliveryOverlay" hidden>
+            <section class="delivery-screen" role="dialog" aria-modal="true" aria-labelledby="deliveryTitle" aria-describedby="deliverySubtitle">
+                <div class="delivery-header">
+                    <div class="wrap">
+                        <button class="brand brand-home" type="button" data-home-button data-label="homeLabel" aria-label="BoomFood – grįžti į pagrindinį puslapį">
+                            <img class="brand-logo" src="images/boomfood-cyber.webp" width="1200" height="150" alt="">
+                        </button>
+                        <button class="delivery-back" id="deliveryBack" type="button" data-i18n="back">← Atgal</button>
+                    </div>
+                </div>
+                <div class="delivery-content">
+                    <div class="delivery-symbol" aria-hidden="true"><span class="brand-icon"></span></div>
+                    <p class="delivery-number" id="deliveryNumber"></p>
+                    <h2 id="deliveryTitle" tabindex="-1">Užsakymas priimtas</h2>
+                    <p class="delivery-subtitle" id="deliverySubtitle" role="status">Tavo užsakymas perduotas virtuvei.</p>
+                    <section class="panel delivery-panel" aria-labelledby="steps-title">
+                        <h3 id="steps-title" data-i18n="orderProgress">Užsakymo eiga</h3>
+                        <ol id="steps"></ol>
+                        <p class="delivery-restaurants" id="deliveryRestaurants"></p>
+                        <div class="delivery-total"><span data-i18n="orderTotal">Užsakymo suma</span><strong id="deliveryTotal"></strong></div>
+                    </section>
+                    <button class="big delivery-finish" id="deliveryOrders" type="button" data-i18n="viewOrders">Peržiūrėti užsakymus</button>
+                </div>
+            </section>
+        </div>
+
+        <div class="app-toast" id="appToast" role="status" aria-live="polite" hidden></div>
+
+        <div class="level-up-overlay" id="levelUpOverlay" hidden>
+            <div class="level-up-card" role="dialog" aria-modal="true" aria-labelledby="levelUpTitle" aria-describedby="levelUpReward">
+                <div class="level-confetti" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <div class="level-up-sparkle" aria-hidden="true">✦</div>
+                <div class="level-up-number" id="levelUpNumber">2</div>
+                <h2 id="levelUpTitle" data-i18n="levelReached">Pasiekei naują lygį!</h2>
+                <p id="levelUpReward">Apdovanojimas pridėtas prie tavo balanso.</p>
+                <button class="level-up-close" id="levelUpClose" type="button" data-i18n="levelContinue">Puiku!</button>
+            </div>
+        </div>
+
+        <script src="js/vendor/supabase-2.120.0.js"></script>
+        <script src="js/supabase-client.js"></script>
+        <script src="js/catalog.js"></script>
+        <script src="js/account.js"></script>
+        <script src="js/checkout.js"></script>
+        <script src="js/script.js"></script>
+        <script src="js/about.js"></script>
+    </body>
+</html>

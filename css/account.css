@@ -1,0 +1,120 @@
+/* Paskyros dialogas ir užsakymų skiltys. */
+.auth-dialog {
+    width: min(440px, calc(100% - 32px));
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 24px 80px #0005;
+}
+.auth-dialog::backdrop { background: rgba(5, 15, 10, .42); }
+body:has(.auth-dialog[open]) { overflow: hidden; }
+.auth-heading { position: relative; }
+.auth-dialog:not([open]) { display: none; }
+.auth-photo { display: block; width: 100%; height: clamp(94px, 19vh, 148px); object-fit: cover; object-position: center 54%; }
+.is-registering .auth-photo { height: clamp(66px, 12vh, 104px); }
+.auth-body { padding: clamp(20px, 5vw, 28px); }
+.auth-close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; padding: 0; background: var(--surface); color: var(--ink); font-size: 1.55rem; line-height: 1; }
+.auth-close:hover { background: var(--page); }
+.auth-dialog h2 { font-size: clamp(1.65rem, 5vw, 2rem); line-height: 1.15; }
+.auth-intro { margin: 7px 0 16px; color: var(--muted); font-size: .92rem; }
+.auth-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--page); }
+.auth-switch button { min-height: 40px; padding: 6px; border-radius: 8px; background: transparent; color: var(--muted); font-size: .9rem; }
+.auth-switch button[aria-pressed="true"] { background: var(--catalog-tint); color: var(--green); }
+.auth-form { display: grid; gap: 12px; margin-top: 16px; }
+.auth-field label { display: block; margin-bottom: 5px; font-size: .875rem; font-weight: 700; }
+.auth-field input { width: 100%; min-width: 0; min-height: 44px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--page); color: var(--ink); font: inherit; }
+.auth-field input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.auth-field input[aria-invalid="true"] { border-color: var(--auth-error-color); }
+.auth-dialog { --auth-error-color: #ad2828; }
+:root[data-theme="dark"] .auth-dialog { --auth-error-color: #ffb5b5; }
+.auth-error { margin: 0; color: var(--auth-error-color); font-size: .85rem; }
+.auth-status { margin: 0; font-size: .9rem; }
+.auth-field small { margin-top: 4px; color: var(--muted); font-size: .78rem; }
+.auth-field small:not([hidden]) { display: block; }
+.auth-password-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+.auth-password-field button { padding: 0 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--catalog-tint); color: var(--green); font-size: .8rem; }
+.auth-password-field button:hover { background: var(--catalog-tint-hover); }
+.auth-submit { width: 100%; min-height: 48px; border-radius: 12px; background: var(--action-fill); color: var(--action-text); }
+.auth-submit:hover { background: var(--action-hover); }
+.auth-submit:disabled { cursor: wait; }
+.auth-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.auth-footer select { min-height: 38px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--page); color: var(--ink); font: inherit; font-size: .8rem; }
+.auth-footer select:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+#headerAvatar svg { width: 23px; height: 23px; }
+.profile-view { width: min(900px, 100%); margin-inline: auto; }
+.profile-heading-row h2 { font-size: clamp(1.65rem, 4vw, 2.3rem); }
+.account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-identity-text { min-width: 0; overflow-wrap: anywhere; }
+.profile-orders + .profile-card { margin-top: 20px; }
+.profile-orders .history-heading { margin-bottom: 10px; }
+.profile-orders .history-heading .history-date {
+    min-width: 27px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--catalog-tint);
+    color: var(--green);
+    text-align: center;
+}
+.profile-orders .empty-history {
+    padding: 17px 15px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    text-align: start;
+    font-size: .9rem;
+}
+.profile-orders .history-item-label { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.history-delivery-fee {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: .84rem;
+}
+.history-delivery-fee strong { color: var(--ink); }
+.history-item-photo { width: 44px; height: 44px; flex: none; object-fit: cover; border-radius: 8px; }
+@media (max-width: 560px) {
+    .profile-heading-row { align-items: flex-start; flex-direction: column; }
+    .account-actions { width: 100%; }
+    .account-actions button { flex: 1; }
+}
+
+/* Neprisijungus antraštėje rodomas aiškus prisijungimo mygtukas. */
+#profileButton.guest-login {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--catalog-tint);
+    color: var(--green);
+    gap: 6px;
+    font-size: .875rem;
+    white-space: nowrap;
+}
+#profileButton.guest-login:hover { background: var(--catalog-tint-hover); }
+#profileButton.guest-login .user-avatar {
+    width: 23px;
+    height: 23px;
+    border: 0;
+    background: transparent;
+    color: var(--green);
+    box-shadow: none;
+    transform: none;
+}
+:root[data-theme="dark"] .site-header #profileButton.guest-login .user-avatar { color: var(--green); }
+@media (max-width: 650px) {
+    .site-header .brand-home { min-width: 0; max-width: 100%; }
+    .site-header .brand-logo { width: clamp(105px, 30vw, 145px); max-width: 100%; }
+    #profileButton.guest-login { padding-inline: 10px; font-size: .8rem; }
+    #profileButton.guest-login .user-avatar { display: none; }
+}
+@media (max-width: 650px) {
+    .auth-dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+}
