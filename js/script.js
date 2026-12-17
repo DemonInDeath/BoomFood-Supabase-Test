@@ -109,10 +109,7 @@ function saveWallet() {
 }
 
 function renderWalletBalance() {
-    const balance = `${walletBalance.toFixed(2)} EUR`;
-    for (const id of ["headerBalance", "profileBalance", "rewardBalance"]) {
-        document.getElementById(id).textContent = balance;
-    }
+  
 }
 
 function saveProfile() {
