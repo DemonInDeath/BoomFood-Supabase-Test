@@ -1885,9 +1885,7 @@ function renderLevelCenter() {
     for (let level = firstLevel; level <= lastLevel; level++) {
         const milestone = level % 5 === 0;
         const earned = level <= currentLevel;
-        const amount = getLevelReward(level);
-
-        rewardCards.push(`
+             rewardCards.push(`
             <article class="reward-card ${earned ? "earned" : "locked"} ${milestone ? "milestone" : ""}">
                 <div class="reward-card-icon" aria-hidden="true">${milestone ? "🏆" : "🎁"}</div>
                 <div class="reward-card-info">
@@ -1896,7 +1894,6 @@ function renderLevelCenter() {
                     <small>${earned ? t("rewardUnlocked") : t("rewardLocked")}</small>
                 </div>
                 <div class="reward-card-amount">
-                    <strong>${formatReward(amount)}</strong>
                     <span>${earned ? t("received") : t("locked")}</span>
                 </div>
             </article>
@@ -1930,66 +1927,16 @@ function hideLevelUp() {
     }
 }
 
-function showLevelUp(level, earnedAmount, levelsGained) {
-    const overlay = document.getElementById("levelUpOverlay");
 
-    document.getElementById("levelUpNumber").textContent = level;
-
-    document.getElementById("levelUpReward").textContent = currentLanguage === "en"
-        ? (
-            levelsGained > 1
-                ? `You gained ${levelsGained} levels and received ${formatReward(earnedAmount)}!`
-                : `${formatReward(earnedAmount)} was added to your balance!`
-        )
-        : (
-            levelsGained > 1
-                ? `Pakilai per ${levelsGained} lygius ir gavai ${formatReward(earnedAmount)}!`
-                : `Prie tavo balanso pridėta ${formatReward(earnedAmount)}!`
-        );
-
-    if (overlay.hidden) levelUpReturnFocus = document.activeElement;
-    overlay.hidden = false;
-    syncOverlayState();
-
-    requestAnimationFrame(() => {
-        if (overlay.hidden) return;
-        overlay.classList.add("visible");
-        document.getElementById("levelUpClose").focus();
-    });
-
-    if (levelUpTimer) clearTimeout(levelUpTimer);
-    levelUpTimer = setTimeout(hideLevelUp, 4200);
-}
 
 function addXP(amountToAdd, announce = true) {
     const amount = Math.max(0, Math.floor(Number(amountToAdd) || 0));
     if (!amount) return;
 
     const previousLevel = getCurrentLevel();
-
     xp += amount;
-
     const newLevel = getCurrentLevel();
-
     saveXP();
-
-    let earnedAmount = 0;
-
-    if (newLevel > rewardedThroughLevel) {
-        for (
-            let level = rewardedThroughLevel + 1;
-            level <= newLevel;
-            level++
-        ) {
-            earnedAmount += getLevelReward(level);
-        }
-
-        rewardedThroughLevel = newLevel;
-        walletBalance = Math.round((walletBalance + earnedAmount) * 100) / 100;
-
-        if (accountId) writeStoredValue(accountStorageKey(STORAGE_KEYS.rewardLevel), rewardedThroughLevel);
-        saveWallet();
-    }
 
     renderLevelUI();
     renderProfile();
@@ -1997,7 +1944,7 @@ function addXP(amountToAdd, announce = true) {
     if (newLevel > previousLevel) {
         renderLevelCenter();
         if (announce && !document.querySelector("dialog[open]")) {
-            showLevelUp(newLevel, earnedAmount, newLevel - previousLevel);
+            showLevelUp(newLevel, newLevel - previousLevel);
         }
     }
 }
