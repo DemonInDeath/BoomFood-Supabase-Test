@@ -1926,7 +1926,28 @@ function hideLevelUp() {
         levelUpTimer = null;
     }
 }
+function showLevelUp(level, levelsGained) {
+    const overlay = document.getElementById("levelUpOverlay");
 
+    document.getElementById("levelUpNumber").textContent = level;
+
+    document.getElementById("levelUpReward").textContent = currentLanguage === "en"
+        ? (levelsGained > 1 ? `You gained ${levelsGained} levels!` : "Keep earning XP to level up!")
+        : (levelsGained > 1 ? `Pakilai per ${levelsGained} lygius!` : "Kaupk XP ir kelk lygį toliau!");
+
+    if (overlay.hidden) levelUpReturnFocus = document.activeElement;
+    overlay.hidden = false;
+    syncOverlayState();
+
+    requestAnimationFrame(() => {
+        if (overlay.hidden) return;
+        overlay.classList.add("visible");
+        document.getElementById("levelUpClose").focus();
+    });
+
+    if (levelUpTimer) clearTimeout(levelUpTimer);
+    levelUpTimer = setTimeout(hideLevelUp, 4200);
+}
 
 
 function addXP(amountToAdd, announce = true) {
